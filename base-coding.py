@@ -14,7 +14,7 @@ from settings import *
 pygame.init()
 
 screen = pygame.display.set_mode((WIDTH, HEIGHT))
-pygame.display.set_caption("Uma Physics Simulation - Stage 1")
+pygame.display.set_caption("Project Pretty Derby - Stage 1")
 
 clock = pygame.time.Clock()
 
@@ -153,13 +153,7 @@ while running:
     # --------------------------------------
 
     # Camera follows the object
-    camera_x = simulation.position
-
-    screen_x = (
-        100 + int(
-            (simulation.position - camera_x) * SCALE
-        )
-    )
+    screen_x = 100 + int(simulation.position * SCALE)
 
     pygame.draw.circle(
         screen,

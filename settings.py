@@ -5,7 +5,7 @@ HEIGHT = 650
 FPS = 60
 
 # Physics parameters
-MASS = 55.0             # kg
+MASS = 60.0             # kg
 FORCE = 110.0           # N
 
 INITIAL_POSITION = 0.0  # m
