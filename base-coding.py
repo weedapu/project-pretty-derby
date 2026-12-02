@@ -1,61 +1,91 @@
-import sys
+
 import pygame
+import sys
+import os
+import csv
+
+from physics import HorizontalMotion
+from settings import *
+
+# ==========================================
+# 1. INITIALIZATION
+# ==========================================
 
 pygame.init()
 
-WIDTH = 1000
-HEIGHT = 600
-fps = 30
-
 screen = pygame.display.set_mode((WIDTH, HEIGHT))
-pygame.display.set_caption("Pretty Derby Project")
+pygame.display.set_caption("Uma Physics Simulation - Stage 1")
 
 clock = pygame.time.Clock()
 
-# Format font
-font = pygame.font.SysFont("Arial", 22)
-big_font = pygame.font.SysFont("Arial", 30, bold=True)
+font = pygame.font.SysFont("Arial", 20)
+title_font = pygame.font.SysFont("Arial", 28, bold=True)
 
-# Parameter Fisika
-mass = 60.0           # Massa (kg)
-force = 120.0         # Gaya dorong (N)
+# ==========================================
+# 2. PHYSICS MODEL
+# ==========================================
 
-x = 0.0               # Posisi (m)
-velocity = 0.0        # Kecepatan (m/s)
-acceleration = 0.0    # Percepatan (m/s^2)
-
-initial_x = 0.0
-
-# meter to pixel
-SCALE = 10
-
-# VISUAL
-GROUND_Y = 430
-OBJECT_RADIUS = 25
-
-# Posisi awal objek ke layar
-START_SCREEN_X = 100
+simulation = HorizontalMotion(
+    mass=MASS,
+    force=FORCE,
+    initial_position=INITIAL_POSITION,
+    initial_velocity=INITIAL_VELOCITY
+)
 
 running = True
-paused = False
+paused = True
 
-# Fungsi Reset
-def reset_simulation():
+# Data recording
+simulation_data = []
 
-    global x, velocity, acceleration
+# ==========================================
+# 3. TEXT FUNCTION
+# ==========================================
 
-    x = initial_x
-    velocity = 0.0
-    acceleration = 0.0
+def draw_text(text, x, y, color=TEXT_COLOR):
 
-# IN GAME
+    rendered = font.render(text, True, color)
+    screen.blit(rendered, (x, y))
+
+
+# ==========================================
+# 4. EXPORT DATA
+# ==========================================
+
+def export_data():
+
+    os.makedirs("data", exist_ok=True)
+
+    filename = "data/simulation_data.csv"
+
+    with open(filename, "w", newline="") as file:
+
+        writer = csv.writer(file)
+
+        writer.writerow([
+            "Time (s)",
+            "Position (m)",
+            "Velocity (m/s)",
+            "Acceleration (m/s^2)"
+        ])
+
+        writer.writerows(simulation_data)
+
+    print(f"Data exported to {filename}")
+
+
+# ==========================================
+# 5. MAIN LOOP
+# ==========================================
+
 while running:
 
-    # Delta time (detik)
-    dt = clock.tick(fps) / 1000.0
+    dt = clock.tick(FPS) / 1000.0
 
-    # Player
-    
+    # --------------------------------------
+    # EVENT HANDLING
+    # --------------------------------------
+
     for event in pygame.event.get():
 
         if event.type == pygame.QUIT:
@@ -63,149 +93,146 @@ while running:
 
         if event.type == pygame.KEYDOWN:
 
-            # Pause / Resume
             if event.key == pygame.K_SPACE:
                 paused = not paused
 
-            # Reset
-            if event.key == pygame.K_r:
-                reset_simulation()
+            elif event.key == pygame.K_r:
 
-            # Menambah gaya
-            if event.key == pygame.K_UP:
-                force += 10
+                simulation.reset()
+                simulation_data.clear()
+                paused = True
 
-            # Mengurangi gaya
-            if event.key == pygame.K_DOWN:
-                force = max(0, force - 10)
+            elif event.key == pygame.K_s:
 
-    # PERHITUNGAN FISIKA
-        if not paused:
+                export_data()
 
-        # Hukum II Newton
-            acceleration = force / mass
+    # --------------------------------------
+    # PHYSICS UPDATE
+    # --------------------------------------
 
-        # Update kecepatan
-            velocity += acceleration * dt
+    if not paused:
 
-        # Update posisi
-            x += velocity * dt
+        simulation.update(dt)
 
-    # KONVERSI POSISI KE PIXEL
-    screen_x = START_SCREEN_X + int(x * SCALE)
+        simulation_data.append([
+            simulation.time,
+            simulation.position,
+            simulation.velocity,
+            simulation.acceleration
+        ])
 
-    # RENDERING
-    screen.fill((235, 240, 245))
+    # --------------------------------------
+    # SCREEN
+    # --------------------------------------
 
-    # Judul
-    title = big_font.render(
-        "PROJECT PRETTY DERBY",
+    screen.fill(BACKGROUND_COLOR)
+
+    # Title
+    title = title_font.render(
+        "HORIZONTAL MOTION SIMULATION",
         True,
-        (25, 40, 60)
+        TEXT_COLOR
     )
 
     screen.blit(title, (30, 25))
 
-    # Tanah
-    pygame.draw.rect(
-        screen,
-        (100, 170, 100),
-        (0, GROUND_Y, WIDTH, HEIGHT - GROUND_Y)
-    )
+    # --------------------------------------
+    # COORDINATE SYSTEM
+    # --------------------------------------
 
-    # Garis lintasan
     pygame.draw.line(
         screen,
-        (50, 90, 50),
+        (70, 70, 70),
         (0, GROUND_Y),
         (WIDTH, GROUND_Y),
-        4
+        3
     )
 
-    # Objek bergerak
+    # --------------------------------------
+    # OBJECT POSITION
+    # --------------------------------------
+
+    # Camera follows the object
+    camera_x = simulation.position
+
+    screen_x = (
+        100 + int(
+            (simulation.position - camera_x) * SCALE
+        )
+    )
+
     pygame.draw.circle(
         screen,
-        (40, 110, 220),
-        (screen_x, GROUND_Y - OBJECT_RADIUS),
-        OBJECT_RADIUS
+        OBJECT_COLOR,
+        (screen_x, GROUND_Y - 25),
+        25
     )
-    
-    # PANEL INFO
-    info_box = pygame.Rect(30, 100, 350, 230)
+
+    # --------------------------------------
+    # PHYSICS INFORMATION
+    # --------------------------------------
 
     pygame.draw.rect(
         screen,
         (255, 255, 255),
-        info_box,
-        border_radius=12
+        (30, 90, 390, 260),
+        border_radius=10
     )
 
     pygame.draw.rect(
         screen,
-        (50, 70, 90),
-        info_box,
+        (180, 190, 200),
+        (30, 90, 390, 260),
         2,
-        border_radius=12
+        border_radius=10
     )
 
-    info = [
-        f"Massa        : {mass:.2f} kg",
-        f"Gaya         : {force:.2f} N",
-        f"Percepatan   : {acceleration:.2f} m/s^2",
-        f"Kecepatan    : {velocity:.2f} m/s",
-        f"Posisi       : {x:.2f} m"
-    ]
+    draw_text("PHYSICS PARAMETERS", 50, 110)
 
-    for i, text in enumerate(info):
+    draw_text(f"Mass          : {simulation.mass:.2f} kg", 50, 150)
+    draw_text(f"Force         : {simulation.force:.2f} N", 50, 185)
+    draw_text(f"Acceleration  : {simulation.acceleration:.3f} m/s^2", 50, 220)
+    draw_text(f"Velocity      : {simulation.velocity:.3f} m/s", 50, 255)
+    draw_text(f"Position      : {simulation.position:.3f} m", 50, 290)
 
-        rendered = font.render(
-            text,
-            True,
-            (30, 40, 50)
-        )
+    # --------------------------------------
+    # TIME INFORMATION
+    # --------------------------------------
 
-        screen.blit(rendered, (50, 120 + i * 38))
+    draw_text(
+        f"Simulation Time: {simulation.time:.2f} s",
+        700,
+        120
+    )
 
-    # Tombol Kontrol
-
-    controls = [
-        "SPACE : Pause / Resume",
-        "R     : Reset",
-        "UP    : Tambah gaya",
-        "DOWN  : Kurangi gaya",
-        "Mouse : Bergerak"
-    ]
-
-    for i, text in enumerate(controls):
-
-        rendered = font.render(
-            text,
-            True,
-            (30, 40, 50)
-        )
-
-        screen.blit(rendered, (650, 120 + i * 35))
-
-    # Status simulasi
     status = "PAUSED" if paused else "RUNNING"
 
-    status_text = font.render(
+    draw_text(
         f"STATUS: {status}",
-        True,
-        (200, 50, 50) if paused else (20, 120, 50)
+        700,
+        160,
+        (200, 50, 50) if paused else (30, 140, 70)
     )
 
-    screen.blit(status_text, (650, 300))
+    # --------------------------------------
+    # CONTROLS
+    # --------------------------------------
 
-    # Update layar
+    draw_text("CONTROLS", 700, 250)
+    draw_text("SPACE : Start / Pause", 700, 290)
+    draw_text("R     : Reset", 700, 325)
+    draw_text("S     : Export CSV", 700, 360)
+
+    # --------------------------------------
+    # UPDATE DISPLAY
+    # --------------------------------------
+
     pygame.display.flip()
 
-# KELUAR PROGRAM
 
+# ==========================================
+# 6. EXIT
+# ==========================================
 
 pygame.quit()
 sys.exit()
-
-
-
-
