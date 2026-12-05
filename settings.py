@@ -6,13 +6,13 @@ FPS = 60
 
 # Physics parameters
 MASS = 60.0             # kg
-FORCE = 110.0           # N
+FORCE = 120.0           # N
 
 INITIAL_POSITION = 0.0  # m
 INITIAL_VELOCITY = 0.0  # m/s
 
 # Visualization
-SCALE = 8               # pixel per meter
+SCALE = 10               # pixel per meter
 GROUND_Y = 430
 
 # Simulation
