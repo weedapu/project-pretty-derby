@@ -1,7 +1,7 @@
 
 # Window configuration
-WIDTH = 1100
-HEIGHT = 650
+WIDTH = 1280
+HEIGHT = 720
 FPS = 60
 
 # Physics parameters
