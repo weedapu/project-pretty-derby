@@ -1,4 +1,3 @@
-
 class HorizontalMotion:
 
     def __init__(self, mass, force, initial_position=0.0,
