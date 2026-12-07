@@ -44,33 +44,33 @@ The simulation is designed around several fundamental concepts of classical mech
 
 The motion of an object is governed by Newton's Second Law:
 
-$$\[
+$$\displaystyle
 \sum F = ma
-\]$$
+\$$
 
 Where:
 
-- \(F\) = Net force (N)
-- \(m\) = Mass (kg)
-- \(a\) = Acceleration (m/s²)
+- $$\(F\)$$ = Net force (N)
+- $$\(m\)$$ = Mass (kg)
+- $$\(a\)$$ = Acceleration (m/s²)
 
 ### 2. Horizontal Motion
 
 The horizontal motion is modeled using:
 
-\[
+$$\displaystyle
 a_x = \frac{\sum F_x}{m}
-\]
+\$$
 
 Velocity and position are updated numerically over time.
 
-\[
+$$\displaystyle
 v_{t+\Delta t}=v_t+a_x\Delta t
-\]
+\$$
 
-\[
+$$\displaystyle
 x_{t+\Delta t}=x_t+v_{t+\Delta t}\Delta t
-\]
+\$$
 
 ### 3. Friction and Surface Interaction
 
@@ -78,14 +78,14 @@ Different surfaces can produce different frictional or traction conditions.
 
 The friction force can be represented by:
 
-\[
+$$\displaystyle
 F_f=\mu N
-\]
+\$$
 
 Where:
 
-- \(\mu\) = Coefficient of friction
-- \(N\) = Normal force (N)
+- $$\(\mu\)$$ = Coefficient of friction
+- $$\(N\)$$ = Normal force (N)
 
 ### 4. Air Resistance
 
@@ -93,16 +93,16 @@ Air resistance can be incorporated into the motion model.
 
 For a quadratic drag model:
 
-\[
+$$\displaystyle
 F_d=\frac{1}{2}\rho C_d A v^2
-\]
+\$$
 
 Where:
 
-- \(\rho\) = Air density (kg/m³)
-- \(C_d\) = Drag coefficient
-- \(A\) = Reference area (m²)
-- \(v\) = Relative velocity (m/s)
+- $$\(\rho\)$$ = Air density (kg/m³)
+- $$\(C_d\)$$ = Drag coefficient
+- $$\(A\)$$ = Reference area (m²)
+- $$\(v\)$$ = Relative velocity (m/s)
 
 *Note: The equations above describe the intended physical framework. The actual implementation may evolve during development.*
 
