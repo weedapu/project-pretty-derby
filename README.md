@@ -4,7 +4,7 @@
 
 # 🐎 Project Pretty Derby
 
-### An Interactive Physics-Based Horse Motion Simulation
+### Your Uma Become an Equation
 
 **Exploring Classical Mechanics Through Interactive Simulation**
 
