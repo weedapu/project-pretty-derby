@@ -43,7 +43,7 @@ class SettingsMenu:
         }
 
         # Surface selection
-        self.surfaces = ["mud", "snow", "grass"]
+        self.surfaces = ["mud", "dirt", "snow"]
         self.surface_index = 1
 
         # =================================
