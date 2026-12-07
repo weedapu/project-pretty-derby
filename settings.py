@@ -1,4 +1,3 @@
-
 # Window configuration
 WIDTH = 1280
 HEIGHT = 720
@@ -12,7 +11,7 @@ FORCE = 120.0           # N
 GROUND_RESISTANCE = {
     "mud": 0.08,
     "dirt": 0.04,
-    "grass": 0.06
+    "snow": 0.07
 }
 
 # Selected surface
