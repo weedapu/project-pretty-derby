@@ -201,20 +201,6 @@ Some potential investigations include:
 
 These investigations can be expanded through numerical analysis, data visualization, and comparisons with analytical solutions.
 
-## 🗺️ Development Roadmap
-
-- [x] Initial Pygame environment
-- [x] Basic horizontal motion model
-- [x] Character sprite integration
-- [ ] Multiple character configurations
-- [ ] Interactive settings menu
-- [ ] Different surface conditions
-- [ ] Friction and traction model
-- [ ] Air resistance model
-- [ ] Run Style and movement behavior
-- [ ] Real-time physics data visualization
-- [ ] Simulation data export and analysis
-- [ ] Model validation and numerical accuracy evaluation
 
 ## 🤝 Contributing
 
