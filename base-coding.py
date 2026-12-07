@@ -5,6 +5,7 @@ import csv
 
 from physics import HorizontalMotion
 from settings import *
+from chara import HorseCharacter
 
 # ==========================================
 # 1. INITIALIZATION
@@ -21,14 +22,63 @@ font = pygame.font.SysFont("Arial", 20)
 title_font = pygame.font.SysFont("Arial", 28, bold=True)
 
 # ==========================================
+# LOAD ASSETS
+# ==========================================
+
+ASSET_FOLDER = os.path.join(
+    os.path.dirname(os.path.abspath(__file__)),
+    "assets",
+    "horse-sheets"
+)
+horse = HorseCharacter(ASSET_FOLDER)
+
+background_path = os.path.join(
+    ASSET_FOLDER,
+    "bg-horse-arena.PNG"
+)
+
+print("Mencari background:", background_path)
+
+if not os.path.exists(background_path):
+    raise FileNotFoundError(
+        f"Background tidak ditemukan: {background_path}"
+    )
+
+# ==========================================
+# BACKGROUND
+# ==========================================
+
+background = pygame.image.load(
+    os.path.join(
+        ASSET_FOLDER,
+        "bg-horse-arena.PNG"
+    )
+).convert()
+
+background = pygame.transform.scale(
+    background,
+    (WIDTH, HEIGHT)
+)
+
+background_width = background.get_width()
+
+# Posisi awal background
+background_x = 0.0
+
+# Kecepatan scrolling visual
+BACKGROUND_SPEED = 1.0
+
+# ==========================================
 # 2. PHYSICS MODEL
 # ==========================================
 
 simulation = HorizontalMotion(
     mass=MASS,
     force=FORCE,
-    initial_position=INITIAL_POSITION,
-    initial_velocity=INITIAL_VELOCITY
+    cr=GROUND_RESISTANCE[SURFACE_TYPE],
+    rho=AIR_DENSITY,
+    cd=DRAG_COEFFICIENT,
+    area=FRONTAL_AREA
 )
 
 running = True
@@ -41,11 +91,20 @@ simulation_data = []
 # 3. TEXT FUNCTION
 # ==========================================
 
-def draw_text(text, x, y, color=TEXT_COLOR):
+def draw_text(text, x, y, color=(255, 255, 255), font_size=None):
 
-    rendered = font.render(text, True, color)
+    selected_font = font
+
+    if font_size:
+        selected_font = pygame.font.SysFont(
+            "Arial", font_size
+        )
+
+    rendered = selected_font.render(
+        text, True, color
+    )
+
     screen.blit(rendered, (x, y))
-
 
 # ==========================================
 # 4. EXPORT DATA
@@ -113,115 +172,228 @@ while running:
 
         simulation.update(dt)
 
-        simulation_data.append([
-            simulation.time,
-            simulation.position,
-            simulation.velocity,
-            simulation.acceleration
-        ])
+    simulation_data.append([
+        simulation.time,
+        simulation.position,
+        simulation.velocity,
+        simulation.acceleration
+    ])
+
+    # ==========================================
+    # BACKGROUND UPDATE
+    # ==========================================
+
+    if not paused:
+
+        background_x += (
+            simulation.velocity
+            * SCALE
+            * BACKGROUND_SPEED
+            * dt
+        )
+
+        # Mengulang background
+        background_x %= background_width
 
     # --------------------------------------
-    # SCREEN
+    # ANIMATION UPDATE
     # --------------------------------------
 
-    screen.fill(BACKGROUND_COLOR)
+    horse.update(dt, simulation.velocity)
+    
+    # ==========================================
+    # INFINITE BACKGROUND
+    # ==========================================
 
-    # Title
-    title = title_font.render(
-        "HORIZONTAL MOTION SIMULATION",
-        True,
-        TEXT_COLOR
+    offset = int(background_x)
+
+    screen.blit(
+        background,
+        (-offset, 0)
     )
 
-    screen.blit(title, (30, 25))
-
-    # --------------------------------------
-    # COORDINATE SYSTEM
-    # --------------------------------------
-
-    pygame.draw.line(
-        screen,
-        (70, 70, 70),
-        (0, GROUND_Y),
-        (WIDTH, GROUND_Y),
-        3
+    screen.blit(
+        background,
+        (background_width - offset, 0)
     )
-
-    # --------------------------------------
-    # OBJECT POSITION
-    # --------------------------------------
-
-    # Camera follows the object
-    screen_x = 100 + int(simulation.position * SCALE)
-
-    pygame.draw.circle(
-        screen,
-        OBJECT_COLOR,
-        (screen_x, GROUND_Y - 25),
-        25
-    )
-
-    # --------------------------------------
-    # PHYSICS INFORMATION
-    # --------------------------------------
-
-    pygame.draw.rect(
-        screen,
-        (255, 255, 255),
-        (30, 90, 390, 260),
-        border_radius=10
-    )
-
-    pygame.draw.rect(
-        screen,
-        (180, 190, 200),
-        (30, 90, 390, 260),
-        2,
-        border_radius=10
-    )
-
-    draw_text("PHYSICS PARAMETERS", 50, 110)
-
-    draw_text(f"Mass          : {simulation.mass:.2f} kg", 50, 150)
-    draw_text(f"Force         : {simulation.force:.2f} N", 50, 185)
-    draw_text(f"Acceleration  : {simulation.acceleration:.3f} m/s^2", 50, 220)
-    draw_text(f"Velocity      : {simulation.velocity:.3f} m/s", 50, 255)
-    draw_text(f"Position      : {simulation.position:.3f} m", 50, 290)
-
-    # --------------------------------------
-    # TIME INFORMATION
-    # --------------------------------------
+    # ==========================================
+    # TITLE
+    # ==========================================
 
     draw_text(
-        f"Simulation Time: {simulation.time:.2f} s",
-        700,
-        120
+        "PRETTY DERBY",
+        30, 25,
+        (255, 255, 255),
+        34
+    )
+
+    draw_text(
+        "PHYSICS SIMULATION",
+        33, 65,
+        (230, 240, 255),
+        18
+    )
+
+    # ==========================================
+    # HORSE MODEL
+    # ==========================================
+
+    screen_x = 200
+
+    screen_y = GROUND_Y - 160
+
+    horse.draw(
+        screen,
+        screen_x,
+        screen_y,
+        simulation.velocity
+    )
+
+    # ==========================================
+    # LEFT PANEL - PHYSICS
+    # ==========================================
+
+    panel_left = pygame.Rect(
+        30, 105, 390, 160
+    )
+
+    pygame.draw.rect(
+        screen,
+        (25, 35, 55),
+        panel_left,
+        border_radius=12
+    )
+
+    pygame.draw.rect(
+        screen,
+        (100, 180, 230),
+        panel_left,
+        2,
+        border_radius=12
+    )
+
+    draw_text(
+        "PHYSICS PARAMETERS",
+        50, 120,
+        (100, 200, 255),
+        21
+    )
+
+    draw_text(
+        f"Mass          : {simulation.mass:.2f} kg",
+        50, 158
+    )
+
+    draw_text(
+        f"Force         : {simulation.force:.2f} N",
+        50, 185
+    )
+
+    draw_text(
+        f"Acceleration  : {simulation.acceleration:.3f} m/s2",
+        50, 212
+    )
+
+    # ==========================================
+    # RIGHT PANEL - SIMULATION
+    # ==========================================
+
+    panel_right = pygame.Rect(
+        WIDTH - 370, 105, 340, 160
+    )
+
+    pygame.draw.rect(
+        screen,
+        (25, 35, 55),
+        panel_right,
+        border_radius=12
+    )
+
+    pygame.draw.rect(
+        screen,
+        (100, 180, 230),
+        panel_right,
+        2,
+        border_radius=12
+    )
+
+    draw_text(
+        "SIMULATION STATUS",
+        WIDTH - 345, 120,
+        (100, 200, 255),
+        21
+    )
+
+    draw_text(
+        f"Time     : {simulation.time:.2f} s",
+        WIDTH - 345, 158
+    )
+
+    draw_text(
+        f"Velocity : {simulation.velocity:.3f} m/s",
+        WIDTH - 345, 185
+    )
+
+    draw_text(
+        f"Position : {simulation.position:.3f} m",
+        WIDTH - 345, 212
     )
 
     status = "PAUSED" if paused else "RUNNING"
 
-    draw_text(
-        f"STATUS: {status}",
-        700,
-        160,
-        (200, 50, 50) if paused else (30, 140, 70)
+    status_color = (
+        (255, 190, 80)
+        if paused
+        else (100, 230, 130)
     )
 
-    # --------------------------------------
-    # CONTROLS
-    # --------------------------------------
+    draw_text(
+        f"STATUS: {status}",
+        WIDTH - 345, 238,
+        status_color
+    )
 
-    draw_text("CONTROLS", 700, 250)
-    draw_text("SPACE : Start / Pause", 700, 290)
-    draw_text("R     : Reset", 700, 325)
-    draw_text("S     : Export CSV", 700, 360)
+    # ==========================================
+    # BOTTOM CONTROL PANEL
+    # ==========================================
 
-    # --------------------------------------
+    control_panel = pygame.Rect(
+        WIDTH // 2 - 220,
+        HEIGHT - 65,
+        440,
+        45
+    )
+
+    pygame.draw.rect(
+        screen,
+        (25, 35, 55),
+        control_panel,
+        border_radius=10
+    )
+
+    draw_text(
+        "SPACE: Start/Pause",
+        WIDTH // 2 - 200,
+        HEIGHT - 53
+    )
+
+    draw_text(
+        "R: Reset",
+        WIDTH // 2 - 10,
+        HEIGHT - 53
+    )
+
+    draw_text(
+        "S: Export",
+        WIDTH // 2 + 100,
+        HEIGHT - 53
+    )
+
+    # ==========================================
     # UPDATE DISPLAY
-    # --------------------------------------
+    # ==========================================
 
     pygame.display.flip()
-
 
 # ==========================================
 # 6. EXIT

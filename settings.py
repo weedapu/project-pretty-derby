@@ -8,8 +8,24 @@ FPS = 60
 MASS = 60.0             # kg
 FORCE = 120.0           # N
 
-INITIAL_POSITION = 0.0  # m
-INITIAL_VELOCITY = 0.0  # m/s
+# Ground resistance coefficient
+GROUND_RESISTANCE = {
+    "mud": 0.08,
+    "dirt": 0.04,
+    "grass": 0.06
+}
+
+# Selected surface
+SURFACE_TYPE = "dirt"
+
+# Air resistance
+AIR_DENSITY = 1.225          # kg/m^3
+DRAG_COEFFICIENT = 0.8
+FRONTAL_AREA = 0.5           # m^2
+
+# Initial conditions
+INITIAL_POSITION = 0.0      # m
+INITIAL_VELOCITY = 0.0      # m/s
 
 # Visualization
 SCALE = 10               # pixel per meter
