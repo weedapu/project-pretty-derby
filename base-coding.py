@@ -7,7 +7,8 @@ from physics import HorizontalMotion
 from settings import *
 from chara import HorseCharacter
 from ui.settings_menu import SettingsMenu
-
+from ui.graph_panel import draw_graphs
+from ui.comparison_panel import (calculate_surface_comparison, draw_surface_comparison)
 
 # ==========================================
 # 1. INITIALIZATION
@@ -60,6 +61,9 @@ running = True
 paused = False
 
 simulation_data = []
+show_graphs = False
+show_comparison = False
+comparison_data = {}
 
 # INTRO CAMERA ANIMATION
 intro_timer = 0.0
@@ -257,8 +261,19 @@ def start_simulation(config):
     global background_x
     global current_config
     global intro_timer
+    global comparison_data
+    global show_comparison
 
     current_config = config.copy()
+
+    comparison_data = calculate_surface_comparison(
+    config,
+    GROUND_RESISTANCE,
+    FPS,
+    duration=15
+    )
+
+    show_comparison = False
 
     simulation = HorizontalMotion(
         mass=config["mass"],
@@ -332,6 +347,14 @@ while running:
                 if event.key == pygame.K_SPACE:
                     paused = not paused
 
+                elif event.key == pygame.K_g:
+                    show_graphs = not show_graphs
+                    show_comparison = False
+
+                elif event.key == pygame.K_c:
+                    show_comparison = not show_comparison
+                    show_graphs = False
+
                 elif event.key == pygame.K_r:
 
                     simulation.reset()
@@ -339,6 +362,7 @@ while running:
 
                     background_x = 0.0
                     paused = True
+                    intro_timer = 0.0
 
                 elif event.key == pygame.K_s:
 
@@ -371,6 +395,12 @@ while running:
         if not paused:
 
             simulation.update(dt)
+            simulation_data.append([
+                simulation.time,
+                simulation.position,
+                simulation.velocity,
+                simulation.acceleration
+            ])
 
         # Update intro animation
         intro_timer += dt
@@ -389,14 +419,6 @@ while running:
         camera_speed = 3.0 - (
             2.0 * eased_progress
         )
-
-        # Record data
-        simulation_data.append([
-            simulation.time,
-            simulation.position,
-            simulation.velocity,
-            simulation.acceleration
-        ])
 
         # Background movement
         background_x += (
@@ -464,6 +486,14 @@ while running:
             paused,
             current_config
         )
+        if show_graphs:
+            draw_graphs(screen, simulation_data)
+
+        if show_comparison:
+            draw_surface_comparison(
+                screen,
+                comparison_data
+            )
 
     # ======================================
     # UPDATE DISPLAY
