@@ -10,7 +10,7 @@
 
 [![Python](https://img.shields.io/badge/Python-3.10+-blue?logo=python&logoColor=white)](https://www.python.org/)
 [![Pygame](https://img.shields.io/badge/Pygame-2.x-green?logo=python&logoColor=white)](https://www.pygame.org/)
-[![Status](https://img.shields.io/badge/Status-In%20Development-orange)]()
+[![Status](https://img.shields.io/badge/Status-In%20cComplete-orange)]()
 [![License](https://img.shields.io/badge/License-MIT-lightgrey)]()
 
 </div>
